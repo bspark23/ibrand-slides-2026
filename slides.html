@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iBrand Africa — Web Development Department 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#070E1F;
+    --navy-2:#0A1428;
+    --navy-3:#112651;
+    --gold:#FFC000;
+    --bone:#DADCE3;
+    --muted:#8A93A8;
+    --line:rgba(218,220,227,.13);
+    --line-gold:rgba(255,192,0,.35);
+    --sans:"Bricolage Grotesque","Segoe UI",Arial,sans-serif;
+    --mono:"Space Mono",ui-monospace,Menlo,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:#03060D;
+    color:var(--bone);
+    font-family:var(--sans);
+    overflow:hidden;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1200px 700px at 70% 20%,rgba(17,38,81,.45),transparent 60%),
+               radial-gradient(900px 600px at 15% 90%,rgba(255,192,0,.05),transparent 55%),#03060D;}
+  .stage{position:relative;width:1280px;height:720px;transform-origin:center center;flex:0 0 auto;}
+
+  .slide{
+    position:absolute;inset:0;width:1280px;height:720px;overflow:hidden;
+    background:var(--navy);
+    opacity:0;visibility:hidden;transform:translate3d(46px,0,0);
+    transition:opacity .45s ease,transform .5s cubic-bezier(.22,.8,.3,1);
+    display:flex;flex-direction:column;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+  .slide::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(218,220,227,.028) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(218,220,227,.028) 1px,transparent 1px);
+    background-size:80px 80px;
+    mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 78%);
+    -webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 20%,transparent 78%);
+  }
+  .slide::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(900px 520px at 82% 0%,rgba(17,38,81,.5),transparent 62%);
+  }
+  .slide>.inner{position:relative;z-index:3;display:flex;flex-direction:column;height:100%;padding:46px 64px 64px}
+
+  /* ---------- shared type ---------- */
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:14px}
+  .kicker .rule{width:34px;height:1px;background:var(--gold);opacity:.8}
+  .kicker .dim{color:var(--muted)}
+  h1{font-weight:600;font-size:52px;line-height:1.03;letter-spacing:-.028em}
+  h1 .gold{color:var(--gold)}
+  .sub{color:var(--muted);font-size:15.5px;line-height:1.55;max-width:640px}
+  .foot{
+    position:absolute;left:64px;right:64px;bottom:24px;z-index:4;
+    display:flex;align-items:center;justify-content:space-between;
+    padding-top:12px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(138,147,168,.75)
+  }
+  .foot .pg{color:var(--gold)}
+  .gap-6{height:6px}.gap-10{height:10px}.gap-14{height:14px}.gap-18{height:18px}.gap-22{height:22px}.gap-28{height:28px}
+
+  /* ---------- cover ---------- */
+  .cover .inner{padding:44px 64px 60px;justify-content:space-between}
+  .cover .topbar{display:flex;align-items:center;justify-content:space-between}
+  .cover .logo{height:24px;width:auto;display:block}
+  .cover .topbar .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);background:rgba(7,14,31,.72);border:1px solid var(--line);padding:7px 12px;border-radius:99px;backdrop-filter:blur(6px)}
+  .cover .titleblock{position:relative;z-index:3;max-width:760px}
+  .cover h1{font-size:84px;font-weight:700;line-height:.94;letter-spacing:-.035em;text-transform:uppercase}
+  .cover h1.h1-long{font-size:70px;line-height:1.02}
+  .cover h1 .gold{display:inline-block}
+  .cover .lede{margin-top:22px;max-width:520px;font-size:16.5px;line-height:1.6;color:rgba(218,220,227,.78)}
+  .cover .meta{margin-top:26px;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .cover .meta .chip{border:1px solid var(--line-gold);color:var(--gold);padding:6px 12px;border-radius:99px}
+  .cover .meta .sep{width:3px;height:3px;border-radius:50%;background:var(--muted)}
+  .cover .visual{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:640px;height:640px;z-index:2;pointer-events:none}
+  .cover-core{
+    position:absolute;left:50%;top:50%;width:68%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;overflow:hidden;border:1px solid rgba(255,192,0,.38);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.05),
+      inset 0 0 26px rgba(7,14,31,.7),
+      inset 0 0 110px rgba(3,8,18,.85),
+      0 0 0 10px rgba(255,192,0,.025),
+      0 0 90px rgba(255,192,0,.07),
+      0 38px 90px rgba(0,0,0,.5);
+    background:radial-gradient(circle at 36% 28%,#1b4382,#0c1b38 58%,#060d1c 100%);z-index:2;
+  }
+  .cover-core .core-art{display:none}
+  .orbit{width:100%;height:100%;display:block;animation:spin 60s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cover .visual .glow{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,rgba(17,38,81,.65),transparent 65%);filter:blur(30px)}
+  .cover .float-badge{
+    position:absolute;right:170px;bottom:118px;z-index:4;
+    display:flex;align-items:center;gap:14px;
+    background:rgba(10,20,40,.85);border:1px solid var(--line);border-radius:14px;
+    padding:14px 18px;backdrop-filter:blur(8px);
+  }
+  .cover .float-badge .n{font-size:34px;font-weight:700;line-height:1;color:var(--gold);letter-spacing:-.03em}
+  .cover .float-badge .t{font-family:var(--mono);font-size:8.5px;line-height:1.6;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .cover .foot{position:static;margin-top:0;border-top:1px solid var(--line);display:flex}
+  .cover-bottom{display:flex;flex-direction:column;gap:0}
+
+  /* ---------- overview ---------- */
+  .overview-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;margin-top:34px;flex:1;min-height:0}
+  .overview-copy p{font-size:15.5px;line-height:1.65;color:rgba(218,220,227,.72);max-width:560px}
+  .overview-copy p b{color:var(--bone);font-weight:600}
+  .pillars{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(218,220,227,.7)}
+  .pill.gold{border-color:var(--line-gold);color:var(--gold)}
+  .stats{display:grid;grid-template-columns:1fr;gap:12px;align-content:start}
+  .stat{background:linear-gradient(180deg,rgba(17,38,81,.35),rgba(10,20,40,.5));border:1px solid var(--line);border-radius:14px;padding:18px 22px;min-height:96px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:18px}
+  .stat .top{flex:0 0 auto}
+  .stat .v{font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1;color:var(--gold);white-space:nowrap;order:3}
+  .stat .v small{font-size:22px;color:var(--bone);font-weight:500}
+  .stat .l{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);line-height:1.7;text-align:left;flex:1;order:2}
+  .dept-band{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(218,220,227,.6)}
+  .dept-band .lead{color:var(--gold)}
+  .dept-band .flow{display:flex;align-items:center;gap:12px}
+  .dept-band .flow .ar{color:var(--gold);opacity:.65}
+
+  /* ---------- focus ---------- */
+  .focus-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px;flex:1;min-height:0}
+  .focus-card{background:linear-gradient(180deg,rgba(17,38,81,.28),rgba(10,20,40,.45));border:1px solid var(--line);border-radius:16px;padding:20px 18px 18px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .focus-card::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent 70%);opacity:.8}
+  .focus-card .num{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.2em}
+  .focus-card h3{font-size:18px;line-height:1.18;letter-spacing:-.02em;font-weight:600;margin-top:10px}
+  .focus-card .desc{color:rgba(218,220,227,.66);font-size:11px;line-height:1.55;margin-top:10px;min-height:68px}
+  .focus-card ul{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:7px}
+  .focus-card li{font-size:10.5px;color:rgba(218,220,227,.8);display:flex;gap:7px;align-items:flex-start;line-height:1.4}
+  .focus-card li::before{content:"";width:4px;height:4px;background:var(--gold);margin-top:5px;flex:0 0 auto;transform:rotate(45deg)}
+  .focus-card .ico{position:absolute;right:16px;top:18px;color:var(--gold);opacity:.85}
+  .focus-card .cfoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--mono);font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:rgba(138,147,168,.7)}
+
+  /* ---------- projects ---------- */
+  .work-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+  .work-head h1{font-size:46px}
+  .work-head .note{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.8;white-space:nowrap}
+  .projects{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 16px;margin-top:24px;flex:1;align-content:center}
+  .project.wide{grid-column:span 2}
+  .project.wide .shot{aspect-ratio:auto;height:172.5px}
+  .project.wide .shot img{object-position:center 22%}
+  .project{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--navy-2);transition:border-color .25s ease,box-shadow .25s ease;display:block}
+  .project:hover{border-color:var(--line-gold);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  a.project{cursor:pointer;color:inherit;text-decoration:none}
+  .visit{position:absolute;left:50%;top:50%;z-index:4;background:rgba(255,192,0,.97);color:#0A1428;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;padding:7px 13px;border-radius:99px;opacity:0;transform:translate(-50%,-50%) scale(.92);transition:opacity .25s ease,transform .25s ease;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.55);white-space:nowrap}
+  .project:hover .visit{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .project.cta-card{background:linear-gradient(150deg,rgba(255,192,0,.14),rgba(17,38,81,.35));border-color:var(--line-gold);display:flex;align-items:center;justify-content:center}
+  .cta-inner{padding:24px;display:flex;flex-direction:column;gap:10px;max-width:290px}
+  .cta-inner .k{font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .cta-inner h4{font-size:20px;line-height:1.28;font-weight:600;letter-spacing:-.02em}
+  .cta-inner .link{font-family:var(--mono);font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:6px}
+  .chrome{height:24px;display:flex;align-items:center;gap:5px;padding:0 10px;background:#0B1528;border-bottom:1px solid rgba(218,220,227,.07);position:relative}
+  .c-dot{width:5px;height:5px;border-radius:50%;background:rgba(218,220,227,.22)}
+  .c-dot:nth-child(2){background:rgba(255,192,0,.45)}
+  .c-url{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:8px;letter-spacing:.06em;color:rgba(218,220,227,.5);white-space:nowrap;max-width:78%;overflow:hidden;text-overflow:ellipsis}
+  .shot{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0B1528}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .6s cubic-bezier(.2,.7,.3,1)}
+  .project:hover .shot img{transform:scale(1.035)}
+  .shot .shade{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(180deg,transparent,rgba(5,10,22,.88));pointer-events:none}
+  .p-meta{position:absolute;left:13px;right:13px;bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .p-meta h4{font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.2;color:#F2F4F8}
+  .p-meta .tag{display:block;font-family:var(--mono);font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:4px}
+  .p-year{font-family:var(--mono);font-size:8px;color:rgba(218,220,227,.55);letter-spacing:.1em}
+  .fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:
+    radial-gradient(300px 200px at 70% 20%,rgba(17,38,81,.9),transparent 60%),
+    repeating-linear-gradient(45deg,rgba(255,192,0,.03) 0 1px,transparent 1px 9px),#081226}
+  .fallback .mark{font-size:52px;font-weight:700;color:transparent;-webkit-text-stroke:1.4px rgba(255,192,0,.7);letter-spacing:.04em;line-height:1}
+  .fallback .lbl{font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);text-align:center;padding:0 14px;line-height:1.7}
+  .project.noimg .fallback{display:flex}
+  .project.noimg img{opacity:0}
+
+  /* ---------- standards ---------- */
+  .std-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px;align-content:start}
+  .std{background:rgba(17,38,81,.22);border:1px solid var(--line);border-radius:13px;padding:18px 18px 16px;min-height:132px}
+  .std .ico{width:26px;height:26px;color:var(--gold);margin-bottom:14px}
+  .std h4{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .std p{font-size:11px;line-height:1.55;color:var(--muted);margin-top:6px}
+  .std-note{margin-top:22px;display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(218,220,227,.55)}
+  .std-note .bar{height:1px;flex:1;background:var(--line)}
+
+  /* ---------- process ---------- */
+  .process{margin-top:26px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .step{position:relative;display:flex;flex-direction:column;min-height:318px;padding:18px 15px 15px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,rgba(17,38,81,.28),rgba(10,20,40,.35))}
+  .step .dot{position:absolute;top:21px;right:16px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+  .step .num{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold)}
+  .step h4{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-top:24px}
+  .step p{font-size:11px;line-height:1.6;color:var(--muted);margin-top:8px}
+  .step .out{margin-top:auto;border-top:1px solid var(--line);padding-top:11px;display:flex;flex-direction:column;gap:4px}
+  .step .out .ok{font-family:var(--mono);font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .step .out .ov{font-size:10px;line-height:1.45;color:rgba(218,220,227,.7)}
+  .process-foot{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;background:rgba(10,20,40,.5)}
+  .process-foot .a{font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .process-foot .b{font-size:12.5px;color:rgba(218,220,227,.85)}
+
+  /* ---------- industries ---------- */
+  .sectors{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+  .sector{border:1px solid var(--line);border-radius:13px;padding:16px 17px;background:rgba(17,38,81,.18);display:flex;flex-direction:column;justify-content:space-between;min-height:96px}
+  .sector .s-n{font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:rgba(138,147,168,.7)}
+  .sector h4{font-size:15.5px;font-weight:600;letter-spacing:-.015em;margin-top:10px;line-height:1.2}
+  .sector .s-c{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--gold);margin-top:8px}
+  .sector.next{background:linear-gradient(135deg,rgba(255,192,0,.14),rgba(17,38,81,.2));border-color:var(--line-gold)}
+  .sector.next h4{color:var(--gold)}
+  .sectors-foot{margin-top:22px;display:flex;align-items:center;gap:16px}
+  .sectors-foot .line{height:1px;flex:1;background:var(--line)}
+  .sectors-foot .txt{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- care ---------- */
+  .care-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px;flex:1;align-content:start}
+  .care{border:1px solid var(--line);border-radius:15px;padding:24px;background:linear-gradient(180deg,rgba(17,38,81,.3),rgba(10,20,40,.35));display:flex;flex-direction:column;min-height:300px}
+  .care .k{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold)}
+  .care h3{font-size:22px;line-height:1.15;letter-spacing:-.02em;font-weight:600;margin-top:12px}
+  .care p{font-size:12px;line-height:1.65;color:var(--muted);margin-top:10px}
+  .care ul{list-style:none;margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:18px;border-top:1px solid var(--line)}
+  .care li{font-size:11px;color:rgba(218,220,227,.78);display:flex;gap:8px;align-items:flex-start}
+  .care li::before{content:"";width:4px;height:4px;background:var(--gold);border-radius:50%;margin-top:6px;flex:0 0 auto}
+  .care-banner{margin-top:16px;border:1px solid var(--line-gold);background:rgba(255,192,0,.05);border-radius:12px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .care-banner .l{font-size:13px;color:rgba(218,220,227,.9)}
+  .care-banner .r{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+
+  /* ---------- why ---------- */
+  .why-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;margin-top:30px;flex:1;min-height:0}
+  .quote{font-size:28px;line-height:1.3;letter-spacing:-.02em;font-weight:500;color:#F2F4F8;position:relative;padding-left:26px}
+  .quote::before{content:"“";position:absolute;left:-6px;top:-22px;font-size:90px;line-height:1;color:var(--gold);opacity:.35;font-family:Georgia,serif}
+  .quote .src{display:block;margin-top:18px;font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  .why-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  .why-item{border-left:2px solid rgba(255,192,0,.7);padding:4px 0 4px 14px}
+  .why-item h4{font-size:14.5px;font-weight:600}
+  .why-item p{font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px;line-height:1.7}
+  .why-banner{margin-top:auto;border-top:1px solid var(--line);padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .why-banner .wb-k{font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+  .why-banner .wb-t{font-size:15px;color:rgba(218,220,227,.88);flex:1;text-align:center}
+  .why-banner .wb-a{font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+  /* ---------- 2027 ---------- */
+  .roadmap{margin-top:24px;display:flex;flex-direction:column;gap:0;flex:1;min-height:0}
+  .rm{display:grid;grid-template-columns:70px 250px 1fr 150px;gap:20px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+  .rm:first-child{border-top:1px solid var(--line)}
+  .rm .idx{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--gold)}
+  .rm h3{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+  .rm p{font-size:12px;line-height:1.6;color:var(--muted);max-width:430px}
+  .rm .kpi{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-align:right;line-height:1.8}
+  .rm-visual{position:absolute;right:40px;bottom:-40px;font-size:280px;font-weight:700;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(255,192,0,.1);pointer-events:none;z-index:1;line-height:1}
+
+  /* ---------- 2027 plan ---------- */
+  .plan{margin-top:20px;display:flex;flex-direction:column}
+  .plan-head{display:grid;grid-template-columns:52px 230px 1fr 210px;gap:18px;padding:0 0 10px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:rgba(138,147,168,.7)}
+  .plan-row{display:grid;grid-template-columns:52px 230px 1fr 210px;gap:18px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line)}
+  .plan-row .idx{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--gold)}
+  .plan-row h3{font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.18}
+  .plan-row p{font-size:11.5px;line-height:1.6;color:var(--muted)}
+  .plan-row .kpi{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-align:right;line-height:1.8}
+  .plan.dense{margin-top:14px}
+  .plan.dense .plan-head{font-size:7.5px;letter-spacing:.18em;padding-bottom:8px;grid-template-columns:44px 200px 1fr 150px;gap:16px}
+  .plan.dense .plan-row{padding:15px 0;grid-template-columns:44px 200px 1fr 150px;gap:16px}
+  .plan.dense .plan-row h3{font-size:14.5px;line-height:1.25}
+  .plan.dense .plan-row p{font-size:10.5px;line-height:1.45}
+  .plan.dense .plan-row .kpi{font-size:7.5px;line-height:1.7}
+
+  /* ---------- resources ---------- */
+  .res-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+  .res-grid-3{grid-template-columns:repeat(3,1fr);gap:16px}
+  .res{border:1px solid var(--line);border-radius:14px;padding:20px 17px;background:linear-gradient(180deg,rgba(17,38,81,.3),rgba(10,20,40,.35));min-height:300px;display:flex;flex-direction:column}
+  .res .n{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold)}
+  .res h4{font-size:16.5px;font-weight:600;line-height:1.2;margin-top:14px}
+  .res p{font-size:10.5px;line-height:1.6;color:var(--muted);margin-top:8px}
+  .res ul{list-style:none;margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+  .res li{font-size:10.5px;line-height:1.45;color:rgba(218,220,227,.78);display:flex;gap:7px}
+  .res li::before{content:"";width:4px;height:4px;background:var(--gold);border-radius:50%;margin-top:5px;flex:0 0 auto}
+  .res-ask{margin-top:16px;border:1px solid var(--line-gold);background:rgba(255,192,0,.05);border-radius:12px;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+  .res-ask .l{font-size:12.5px;color:rgba(218,220,227,.9)}
+  .res-ask .r{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+
+  /* ---------- closing ---------- */
+  .closing-grid{position:absolute;inset:0;display:flex;z-index:2}
+  .cl-left{width:62%;padding:42px 54px 52px 64px;display:flex;flex-direction:column}
+  .cl-left .logo{height:24px;width:auto;align-self:flex-start}
+  .cl-left .cl-kicker{margin-top:92px}
+  .cl-left h1{font-size:92px;line-height:.94;font-weight:600;letter-spacing:-.04em;margin-top:14px}
+  .cl-left h1 .gold{color:var(--gold)}
+  .cl-left .cl-sub{margin-top:20px;max-width:430px;font-size:15px;line-height:1.6;color:var(--muted)}
+  .cl-stats{margin-top:56px;display:flex;gap:46px}
+  .cl-stats .cs-v{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1;color:var(--gold)}
+  .cl-stats .cs-l{font-family:var(--mono);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+  .cl-panel .cp-sub{margin-top:16px;font-size:12.5px;line-height:1.6;color:rgba(7,14,31,.72);max-width:280px}
+  .cl-panel{width:38%;background:var(--gold);color:var(--navy);padding:42px 40px 36px;display:flex;flex-direction:column;position:relative}
+  .cl-panel .logo-light{height:22px;width:auto;align-self:flex-start}
+  .cl-panel-mid{margin:auto 0;display:flex;flex-direction:column}
+  .cl-panel .cp-k{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(7,14,31,.62)}
+  .cl-panel h2{font-size:38px;line-height:1.03;letter-spacing:-.03em;font-weight:600;margin-top:12px}
+
+  /* ---------- contact ---------- */
+  .contact .inner{justify-content:space-between;padding:40px 64px 56px}
+  .contact .topbar{display:flex;justify-content:space-between;align-items:center}
+  .contact .logo{height:22px;width:auto}
+  .contact .topbar .tag{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .contact h1{font-size:62px;line-height:1.02;letter-spacing:-.03em;font-weight:600;max-width:720px}
+  .contact h1 .gold{color:var(--gold)}
+  .contact-box{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:34px;position:relative;z-index:3}
+  .c-card{border:1px solid var(--line);border-radius:13px;padding:18px 20px;background:rgba(10,20,40,.6)}
+  .c-card .k{font-family:var(--mono);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+  .c-card .v{font-size:13.5px;line-height:1.7;color:rgba(218,220,227,.9);margin-top:8px}
+  .c-card .v b{font-weight:600;color:#fff}
+  .contact .visual2{position:absolute;right:-210px;bottom:-260px;width:680px;height:680px;z-index:1;opacity:.9;pointer-events:none}
+
+  /* ---------- hud ---------- */
+  .hud{position:fixed;z-index:50;right:22px;bottom:56px;display:flex;align-items:center;gap:8px;transition:opacity .4s ease}
+  .hud.ghost{opacity:0;pointer-events:none}
+  .hud button{
+    width:38px;height:38px;border-radius:50%;border:1px solid rgba(218,220,227,.22);
+    background:rgba(7,14,31,.72);color:var(--bone);cursor:pointer;display:grid;place-items:center;
+    transition:all .2s ease;backdrop-filter:blur(8px);
+  }
+  .hud button:hover{border-color:var(--gold);color:var(--gold)}
+  .hud button:disabled{opacity:.25;cursor:default}
+  .hud .counter{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:rgba(218,220,227,.6);margin:0 6px;min-width:64px;text-align:center}
+  .progress{position:fixed;left:0;top:0;height:2px;width:100%;z-index:60;background:rgba(218,220,227,.06)}
+  .progress span{display:block;height:100%;width:0;background:var(--gold);transition:width .4s ease}
+  .hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:49;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(218,220,227,.4);transition:opacity .8s ease}
+  .hint.hide{opacity:0}
+
+  @media (max-width:900px){
+    .hud{right:14px;bottom:12px}
+  }
+  @media print{
+    @page{size:1280px 720px;margin:0}
+    html,body{width:1280px;overflow:visible;background:var(--navy)}
+    .viewport{position:static;display:block;background:none}
+    .stage{width:1280px;height:auto;transform:none!important}
+    .slide{position:relative;display:block!important;opacity:1!important;visibility:visible!important;transform:none!important;width:1280px;height:720px;page-break-after:always;break-after:page;overflow:hidden}
+    .slide>.inner{width:100%;height:720px}
+    .slide:last-child{page-break-after:auto;break-after:auto}
+    .hud,.progress,.hint{display:none!important}
+    .slide,.slide *{animation:none!important;transition:none!important}
+    .slide .inner>*,.closing-grid>*,.cl-left>*,.cl-panel>*{opacity:1!important;transform:none!important}
+    .cover-core{width:435px;height:435px;left:103px;top:103px;transform:none!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+    .cover-core .core-art{display:block;position:absolute;inset:0;width:100%;height:100%}
+    .cover .visual .glow{display:none!important}
+    .orbit{animation:none!important}
+    .project:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="progress"><span id="bar"></span></div>
+<div class="viewport">
+  <div class="stage" id="stage">
+
+    <!-- 01 COVER -->
+    <section class="slide cover active">
+      <div class="visual">
+        <div class="glow"></div>
+        <svg class="orbit" viewBox="0 0 760 760" fill="none">
+          <circle cx="380" cy="380" r="330" stroke="#FFC000" stroke-opacity=".2" stroke-width="1" stroke-dasharray="3 12"/>
+          <path d="M380 91a289 289 0 0 1 289 289" stroke="#FFC000" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="669" cy="380" r="6" fill="#FFC000"/>
+          <circle cx="380" cy="91" r="3.5" fill="#FFC000"/>
+          <circle cx="128" cy="600" r="3" fill="#DADCE3" opacity=".5"/>
+        </svg>
+        <div class="cover-core">
+          <svg class="core-art" viewBox="0 0 320 320" aria-hidden="true">
+            <defs>
+              <radialGradient id="core-fill" cx="36%" cy="28%" r="78%">
+                <stop offset="0" stop-color="#1b4382"/>
+                <stop offset=".58" stop-color="#0c1b38"/>
+                <stop offset="1" stop-color="#060d1c"/>
+              </radialGradient>
+              <radialGradient id="core-rim" cx="50%" cy="50%" r="50%">
+                <stop offset=".82" stop-color="#030812" stop-opacity="0"/>
+                <stop offset="1" stop-color="#030812" stop-opacity=".55"/>
+              </radialGradient>
+            </defs>
+            <circle cx="160" cy="160" r="160" fill="url(#core-fill)"/>
+            <circle cx="160" cy="160" r="160" fill="url(#core-rim)"/>
+            <circle cx="160" cy="160" r="159.5" fill="none" stroke="#FFC000" stroke-opacity=".38" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+      <div class="inner">
+        <div class="topbar">
+          <img class="logo" src="assets/brand/ibrand-logo-dark.svg" alt="iBrand Africa">
+          <span class="tag">Department report — 2026</span>
+        </div>
+        <div class="titleblock">
+          <div class="kicker" style="margin-bottom:22px"><span class="rule"></span>UI UX<span class="dim">/ Web team</span><span class="dim">/ Department presentation</span></div>
+          <h1 class="h1-long">Web <span class="gold">DEVELOPMENT</span><br><span class="gold">/ UI UX</span></h1>
+          <p class="lede">We design, build and look after the websites and web apps that gives  brands a home online.</p>
+          <div class="meta">
+            <span class="chip">Department report</span>
+            <span class="sep"></span>
+            <span>14 projects</span>
+            <span class="sep"></span>
+            <span>11 industries</span>
+          </div>
+        </div>
+        <div class="foot">
+          <span>iBrand Africa — Web Development</span>
+          <span class="pg">01 / 13</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 DEPARTMENT -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>01 — The department<span class="dim">/ Who we are</span></div>
+        <div class="gap-14"></div>
+        <h1>End-to-end<br><span class="gold">web delivery.</span></h1>
+        <div class="overview-grid">
+          <div class="overview-copy">
+            <p> We turn brand plans into fast, responsive websites, online shops and custom web apps.</p>
+            <p style="margin-top:16px">Because <b>design, development and ongoing care</b> sit in one department, clients get one smooth service from start to finish — with no handoff gaps.</p>
+            <div class="pillars">
+              <span class="pill gold">UI/UX design</span>
+              <span class="pill">Web development</span>
+              <span class="pill">E-commerce</span>
+              <span class="pill">Maintenance</span>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="top"><span class="idx">/ A</span></div><div class="v">14<small> +</small></div><div class="l">Websites delivered</div></div>
+            <div class="stat"><div class="top"><span class="idx">/ B</span></div><div class="v">11</div><div class="l">Industries served</div></div>
+            <div class="stat"><div class="top"><span class="idx">/ C</span></div><div class="v">100<small>%</small></div><div class="l">Responsive builds</div></div>
+          </div>
+        </div>
+        <div class="dept-band">
+          <span class="lead">One smooth process</span>
+          <span class="flow"><span>Strategy</span><span class="ar">→</span><span>Design</span><span class="ar">→</span><span>Development</span><span class="ar">→</span><span>Launch</span><span class="ar">→</span><span>Care</span></span>
+          <span>No hand-offs</span>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">02 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- 03 PRIMARY FOCUS -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>02 — Primary focus<span class="dim">/ Four services</span></div>
+        <div class="gap-14"></div>
+        <h1>Four things we do,<br><span class="gold">end to end.</span></h1>
+        <div class="gap-10"></div>
+        <p class="sub">One team from the first sketch to long-term care — design, build and upkeep.</p>
+        <div class="focus-grid">
+          <div class="focus-card">
+            <span class="num">01</span>
+            <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/></svg>
+            <h3>UI/UX design</h3>
+            <p class="desc">Clean, easy screens that guide visitors to act — shaped around your brand.</p>
+            <ul>
+              <li>Wireframes and page flows</li>
+              <li>Brand-matched screens</li>
+              <li>Clickable prototypes</li>
+            </ul>
+            <div class="cfoot"><span>iBrand / Web</span><span>01 — Design</span></div>
+          </div>
+          <div class="focus-card">
+            <span class="num">02</span>
+            <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="1.6"/><path d="M8 20.5h8M12 17v3.5"/></svg>
+            <h3>Website design &amp; development</h3>
+            <p class="desc">Company sites, landing pages, online shops and campaign pages that look great and work fast.</p>
+            <ul>
+              <li>Design and content that match the brand</li>
+              <li>Built to work on every phone and screen</li>
+              <li>Search, speed and visitor tracking built in</li>
+            </ul>
+            <div class="cfoot"><span>iBrand / Web</span><span>02 — Build</span></div>
+          </div>
+          <div class="focus-card">
+            <span class="num">03</span>
+            <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="2"/><path d="M2.5 8.5h19M7 13h4M7 16.5h7"/></svg>
+            <h3>Web apps &amp; business systems</h3>
+            <p class="desc">Custom tools that cut manual work and bring in new income — built around how the business runs.</p>
+            <ul>
+              <li>Portals, dashboards and catalogues</li>
+              <li>Booking, ordering and payment flows</li>
+              <li>CRM, email and WhatsApp integrations</li>
+            </ul>
+            <div class="cfoot"><span>iBrand / Web</span><span>03 — Systems</span></div>
+          </div>
+          <div class="focus-card">
+            <span class="num">04</span>
+            <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3.2v5.6c0 4.6-3.2 8.2-8 10.2-4.8-2-8-5.6-8-10.2V5.7l8-3.2z"/><path d="M8.6 12l2.3 2.3 4.5-4.6"/></svg>
+            <h3>Maintenance &amp; support</h3>
+            <p class="desc">What we launch keeps working — safely, quickly and with no surprises.</p>
+            <ul>
+              <li>Hosting, domain and business email</li>
+              <li>Backups, updates and security fixes</li>
+              <li>Uptime monitoring and content changes</li>
+            </ul>
+            <div class="cfoot"><span>iBrand / Web</span><span>04 — Care</span></div>
+          </div>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">03 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- 04 WORK A -->
+    <section class="slide">
+      <div class="inner">
+        <div class="work-head">
+          <div>
+            <div class="kicker"><span class="rule"></span>03 — Selected work<span class="dim">/ 01 of 02</span></div>
+            <div class="gap-10"></div>
+            <h1>Every project, <span class="gold">a major project.</span></h1>
+          </div>
+          <div class="note">14 projects delivered<br>Designed, built and supported in-house</div>
+        </div>
+        <div class="projects">
+          <article class="project">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">skillscollegeltd.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/skills-college.jpg" alt="Skills College Ltd website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">SC</span><span class="lbl">Skills College Ltd<br>Education</span></div>
+              <div class="shade"></div>
+              <div class="p-meta"><div><h4>Skills College Ltd</h4><span class="tag">Education</span></div><span class="p-year">2026</span></div>
+            </div>
+          </article>
+          <a class="project" href="https://realistrealtyltd.com" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">realistrealtyltd.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/realist-realty.jpg" alt="Realist Realty Ltd website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">RR</span><span class="lbl">Realist Realty Ltd<br>Real Estate</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Realist Realty Ltd</h4><span class="tag">Real Estate</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://ridmaxsteel.com" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">ridmaxsteel.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/ridmax-steel.jpg" alt="Ridmax Steel website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">RS</span><span class="lbl">Ridmax Steel<br>Manufacturing</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Ridmax Steel</h4><span class="tag">Manufacturing</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <article class="project">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">premierhospitalityltd.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/premier-hospitality.jpg" alt="Premier Hospitality Ltd website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">PH</span><span class="lbl">Premier Hospitality Ltd<br>Hospitality</span></div>
+              <div class="shade"></div>
+              <div class="p-meta"><div><h4>Premier Hospitality Ltd</h4><span class="tag">Hospitality</span></div><span class="p-year">2026</span></div>
+            </div>
+          </article>
+          <a class="project" href="https://andiesgroup.com" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">andiesgroup.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/andies-group.jpg" alt="Andies Group website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">AG</span><span class="lbl">Andies Group<br>Corporate</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Andies Group</h4><span class="tag">Corporate</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://www.tarikmechanicalsolutions.com/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">tarikmechanicalsolutions.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/tarik-mechanical.jpg" alt="Tarik Mechanical Solutions website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">TM</span><span class="lbl">Tarik Mechanical<br>Solutions</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Tarik Mechanical Solutions</h4><span class="tag">Engineering</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project wide" href="https://nexus-work-os.netlify.app/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">nexus-work-os.netlify.app</span></div>
+            <div class="shot">
+              <img src="assets/shots/nexus-work-os.jpg" alt="Nexus Work OS platform" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">NW</span><span class="lbl">Nexus<br>Work OS</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Nexus Work OS</h4><span class="tag">Technology</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">04 / 13</span></div>
+      </div>
+    </section>
+
+    <!-- 05 WORK B -->
+    <section class="slide">
+      <div class="inner">
+        <div class="work-head">
+          <div>
+            <div class="kicker"><span class="rule"></span>03 — Selected work<span class="dim">/ 02 of 02</span></div>
+            <div class="gap-10"></div>
+            <h1>The portfolio, <span class="gold">continued.</span></h1>
+          </div>
+          <div class="note">Only live, public builds shown<br>Click any card to open the site</div>
+        </div>
+        <div class="projects">
+          <a class="project" href="https://expertsglobalconsult.com/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">expertsglobalconsult.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/experts-global.jpg" alt="Experts Global Consult website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">EG</span><span class="lbl">Experts Global<br>Consult</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Experts Global Consult</h4><span class="tag">Consulting</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://www.okochrisengineeringltd.com/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">okochrisengineeringltd.com</span></div>
+            <div class="shot">
+              <img src="assets/shots/okochris-engineering.jpg" alt="Okochris Engineering Ltd website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">OE</span><span class="lbl">Okochris Engineering<br>Ltd</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Okochris Engineering Ltd</h4><span class="tag">Engineering</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://gratitudeambassadors.org/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">gratitudeambassadors.org</span></div>
+            <div class="shot">
+              <img src="assets/shots/gratitude-ambassadors.jpg" alt="Gratitude Ambassadors website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">GA</span><span class="lbl">Gratitude<br>Ambassadors</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Gratitude Ambassadors</h4><span class="tag">Nonprofit</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://brookvine-menu.netlify.app/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">brookvine-menu.netlify.app</span></div>
+            <div class="shot">
+              <img src="assets/shots/brookvine-menu.jpg" alt="Brookvine digital menu website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">BV</span><span class="lbl">Brookvine<br>Digital Menu</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Brookvine Digital Menu</h4><span class="tag">Food &amp; Beverage</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://8bit-automations.netlify.app/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">8bit-automations.netlify.app</span></div>
+            <div class="shot">
+              <img src="assets/shots/8bit-automations.jpg" alt="8Bit Automations website" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">8B</span><span class="lbl">8Bit<br>Automations</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>8Bit Automations</h4><span class="tag">Technology</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project" href="https://istudio--ayha-the-market.europe-west4.hosted.app/login?callbackUrl=%2F" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">istudio.hosted.app</span></div>
+            <div class="shot">
+              <img src="assets/shots/istudio.jpg" alt="iStudio staff portal" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">IS</span><span class="lbl">iStudio<br>Staff Portal</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>iStudio</h4><span class="tag">Education</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+          <a class="project wide" href="https://bewillelectrical.netlify.app/" target="_blank" rel="noopener noreferrer">
+            <div class="chrome"><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-url">bewillelectrical.netlify.app</span></div>
+            <div class="shot">
+              <img src="assets/shots/bewill-electrical.jpg" alt="Bewill Electrical website" style="object-position:center 40%" onerror="this.closest('.project').classList.add('noimg')">
+              <div class="fallback"><span class="mark">BW</span><span class="lbl">Bewill<br>Electrical</span></div>
+              <div class="shade"></div>
+              <span class="visit">Visit site ↗</span>
+              <div class="p-meta"><div><h4>Bewill Electrical</h4><span class="tag">Electrical</span></div><span class="p-year">2026</span></div>
+            </div>
+          </a>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">05 / 13</span></div>
+      </div>
+    </section>
+
+    <!-- 06 STANDARDS -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>04 — Delivery standard<span class="dim">/ What every site gets</span></div>
+        <div class="gap-14"></div>
+        <h1>The basics,<br><span class="gold">on every site.</span></h1>
+        <div class="gap-10"></div>
+        <p class="sub">Every site we hand over meets the same basic standard — whatever the budget or industry.</p>
+        <div class="std-grid">
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="13" height="10" rx="1.5"/><rect x="14.5" y="9" width="7" height="12" rx="1.5"/><path d="M6 20h6"/></svg>
+            <h4>Responsive by default</h4><p>Built mobile-first and tested across phones, tablets and desktops before launch.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <h4>SEO foundations</h4><p>Clean structure, metadata, sitemaps and speed — ready for search from day one.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M3 18h18"/></svg>
+            <h4>Fast loading</h4><p>Compressed images, clean code and caching to keep pages quick.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+            <h4>Content you can edit</h4><p>CMS-driven pages so the team can update copy and images without a developer.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2l2.6 12h11.4l2-8.5H6"/></svg>
+            <h4>E-commerce ready</h4><p>Product catalogues, secure checkout and payment options for stores that sell online.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7V3.5M15 7V3.5"/><path d="M7 7h10v5a5 5 0 0 1-10 0V7z"/><path d="M12 17v3.5"/></svg>
+            <h4>Integrations</h4><p>Forms, CRM, email, WhatsApp and analytics wired into the workflow.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8 3.2v5.6c0 4.6-3.2 8.2-8 10.2-4.8-2-8-5.6-8-10.2V5.7l8-3.2z"/><path d="M8.6 12l2.3 2.3 4.5-4.6"/></svg>
+            <h4>Security &amp; SSL</h4><p>HTTPS, hardened forms and safe hosting configuration on every deployment.</p>
+          </div>
+          <div class="std">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <h4>Analytics &amp; reporting</h4><p>Traffic and conversion tracking installed at launch, not bolted on later.</p>
+          </div>
+        </div>
+        <div class="std-note"><span>Every build</span><span class="bar"></span><span>No exceptions</span></div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">06 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- 07 PROCESS -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>05 — How we work<span class="dim">/ The process</span></div>
+        <div class="gap-14"></div>
+        <h1>Five steps from<br><span class="gold">brief to launch.</span></h1>
+        <div class="process">
+          <div class="step"><span class="dot"></span><span class="num">01</span><h4>Discover</h4><p>Goals, audience, competitors and a content audit before anything is designed.</p>
+            <div class="out"><span class="ok">Output</span><span class="ov">Scope, sitemap &amp; content plan</span></div></div>
+          <div class="step"><span class="dot"></span><span class="num">02</span><h4>Design</h4><p>Sitemap, wireframes and a brand-led interface approved before development.</p>
+            <div class="out"><span class="ok">Output</span><span class="ov">Wireframes &amp; UI direction</span></div></div>
+          <div class="step"><span class="dot"></span><span class="num">03</span><h4>Build</h4><p>Responsive development, CMS setup, integrations and content population.</p>
+            <div class="out"><span class="ok">Output</span><span class="ov">Staging build &amp; CMS setup</span></div></div>
+          <div class="step"><span class="dot"></span><span class="num">04</span><h4>Launch</h4><p>QA across devices, SEO checks, analytics and a controlled go-live.</p>
+            <div class="out"><span class="ok">Output</span><span class="ov">Live site, SEO &amp; analytics</span></div></div>
+          <div class="step"><span class="dot"></span><span class="num">05</span><h4>Care</h4><p>Monitoring, backups, updates and improvements after the site is live.</p>
+            <div class="out"><span class="ok">Output</span><span class="ov">Maintenances plan &amp; support channel</span></div></div>
+        </div>
+        <div class="process-foot">
+          <span class="a">The outcome</span>
+          <span class="b">A site the client can run — and a team they can call.</span>
+          <span class="a">iBrand / Web</span>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">07 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- 08 INDUSTRIES -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>06 — Where we have built<span class="dim">/ Industries</span></div>
+        <div class="gap-14"></div>
+        <h1>One team.<br><span class="gold">Many industries.</span></h1>
+        <div class="gap-10"></div>
+        <p class="sub">The same standard applied to very different businesses — and very different audiences.</p>
+        <div class="sectors">
+          <div class="sector"><span class="s-n">01</span><h4>Education</h4><span class="s-c">2 builds</span></div>
+          <div class="sector"><span class="s-n">02</span><h4>Real Estate</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">03</span><h4>Manufacturing</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">04</span><h4>Hospitality</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">05</span><h4>Engineering</h4><span class="s-c">2 builds</span></div>
+          <div class="sector"><span class="s-n">06</span><h4>Corporate Groups</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">07</span><h4>Consulting</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">08</span><h4>Nonprofit</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">09</span><h4>Food &amp; Beverage</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">10</span><h4>Electrical</h4><span class="s-c">1 build</span></div>
+          <div class="sector"><span class="s-n">11</span><h4>Technology</h4><span class="s-c">2 builds</span></div>
+          <div class="sector next"><span class="s-n">12</span><h4>Your industry</h4><span class="s-c">Next launch →</span></div>
+        </div>
+        <div class="sectors-foot"><span class="txt">14 projects / 11 industries / one team</span><span class="line"></span><span class="txt">Built in-house</span></div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">08 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- 09 CARE -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>07 — After launch<span class="dim">/ Maintenance</span></div>
+        <div class="gap-14"></div>
+        <h1>We stay on<br><span class="gold">after launch.</span></h1>
+        <div class="gap-10"></div>
+        <p class="sub">A website needs care. We keep it online, safe and up to date — long after it goes live.</p>
+        <div class="care-grid">
+          <div class="care">
+            <span class="k">01 / Availability</span>
+            <h3>Keep it online</h3>
+            <p>Managed hosting, DNS and SSL handled end-to-end, with monitoring that flags issues before clients notice.</p>
+            <ul>
+              <li>Managed hosting &amp; domain renewal</li>
+              <li>SSL certificates kept valid</li>
+              <li>Uptime monitoring with alerts</li>
+            </ul>
+          </div>
+          <div class="care">
+            <span class="k">02 / Security</span>
+            <h3>Keep it secure</h3>
+            <p>Scheduled backups and disciplined updates protect the site, its data and the brand behind it.</p>
+            <ul>
+              <li>Scheduled off-site backups</li>
+              <li>CMS and plugin updates</li>
+              <li>Security patching &amp; recovery</li>
+            </ul>
+          </div>
+          <div class="care">
+            <span class="k">03 / Growth</span>
+            <h3>Keep it moving</h3>
+            <p>Content changes, new pages and small features shipped on request — with a clear view of performance.</p>
+            <ul>
+              <li>Content &amp; image updates</li>
+              <li>New pages and small features</li>
+              <li>Monthly performance snapshots</li>
+            </ul>
+          </div>
+        </div>
+        <div class="care-banner">
+          <span class="l">Care plans are available for every website we build.</span>
+          <span class="r">Ask about coverage →</span>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">09 / 12</span></div>
+      </div>
+    </section>
+
+    <!-- 10 WHY -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>08 — Why iBrand<span class="dim">/ The difference</span></div>
+        <div class="gap-14"></div>
+        <h1>Brand thinking,<br><span class="gold">solid delivery.</span></h1>
+        <div class="why-grid">
+          <div>
+            <div class="quote" style="margin-top:20px">
+              We build websites that look good, load fast and are easy to find on search.
+              <span class="src">iBrand Africa — Web Development service</span>
+            </div>
+            <p class="sub" style="margin-top:26px;max-width:470px">Some sites look good but break easily. Others work well but look plain. We aim for both, with a brand team in the same building.</p>
+          </div>
+          <div class="why-list">
+            <div class="why-item"><h4>Plan before design</h4><p>We start with the business goal,<br>then design around it.</p></div>
+            <div class="why-item"><h4>Phones first</h4><p>Most visitors come on a<br>phone. We design for them first.</p></div>
+            <div class="why-item"><h4>Easy to find</h4><p>Clean structure and speed<br>that search engines like.</p></div>
+            <div class="why-item"><h4>Here for years</h4><p>One team from launch<br>to year three and beyond.</p></div>
+            <div class="why-item"><h4>One team</h4><p>Design, build and care<br>under one roof.</p></div>
+            
+          </div>
+        </div>
+        <div class="why-banner">
+          <span class="wb-k">Department principle</span>
+          <span class="wb-t">No handoffs — design, development and maintenance in one department.</span>
+          <span class="wb-a">iBrand / Web</span>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">10 / 13</span></div>
+      </div>
+    </section>
+
+    <!-- 11 PLAN 2027 -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>09 — 2027 plan<span class="dim">/ External &amp; market goals</span></div>
+        <div class="gap-10"></div>
+        <h1 style="font-size:44px">Plans and priorities <span class="gold">for 2027.</span></h1>
+        <div class="gap-10"></div>
+        <p class="sub" style="font-size:13.5px">How we will grow iBrand's name, client base and reach outside the office.</p>
+        <div class="plan dense">
+          <div class="plan-head"><span>#</span><span>External goal</span><span>What we will do</span><span style="text-align:right">Expected result</span></div>
+          <div class="plan-row">
+            <span class="idx">01</span>
+            <h3>Win direct web clients</h3>
+            <p>Package our web design, e-commerce and maintenance offers so we can win web-only clients — not just clients who came for branding.</p>
+            <span class="kpi">10+ direct clients<br>New income</span>
+          </div>
+          <div class="plan-row">
+            <span class="idx">02</span>
+            <h3>Show our work publicly</h3>
+            <p>Post live case studies, before-and-after results and demos on our website and social media so new businesses can find us.</p>
+            <span class="kpi">6+ case studies<br>More leads</span>
+          </div>
+          <div class="plan-row">
+            <span class="idx">03</span>
+            <h3>Ready-made industry packages</h3>
+            <p>Create affordable starter sites for the sectors that need them most in Port Harcourt: real estate, hotels, schools, clinics and small businesses.</p>
+            <span class="kpi">3 packages<br>Faster sign-off</span>
+          </div>
+          <div class="plan-row">
+            <span class="idx">04</span>
+            <h3>Tech and hosting partners</h3>
+            <p>Partner with hosting providers, payment gateways (Paystack, Flutterwave) and IT vendors for smoother setups and partner benefits.</p>
+            <span class="kpi">2–3 partners<br>Better margins</span>
+          </div>
+          <div class="plan-row">
+            <span class="idx">05</span>
+            <h3>Client clinics and demos</h3>
+            <p>Run free online workshops and live demos showing owners how a website, search and online booking can grow their sales.</p>
+            <span class="kpi">4 workshops<br>Seen as experts</span>
+          </div>
+          <div class="plan-row">
+            <span class="idx">06</span>
+            <h3>Reviews and referrals</h3>
+            <p>Follow up with every happy client after launch to collect Google reviews, video testimonials and referrals to other business owners.</p>
+            <span class="kpi">80%+ reviews<br>More referrals</span>
+          </div>
+        </div>
+        <div class="process-foot" style="margin-top:12px">
+          <span class="a">How we will measure it</span>
+          <span class="b">New clients · case studies · partners · workshops · reviews</span>
+          <span class="a">2027 / Plan</span>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">11 / 13</span></div>
+      </div>
+    </section>
+
+    <!-- 12 RESOURCES -->
+    <section class="slide">
+      <div class="inner">
+        <div class="kicker"><span class="rule"></span>10 — What we need<span class="dim">/ Tools &amp; support</span></div>
+        <div class="gap-14"></div>
+        <h1>What we need<br><span class="gold">to go faster.</span></h1>
+        <div class="gap-10"></div>
+        <p class="sub">The tools and support that make our work easier and delivery faster.</p>
+        <div class="res-grid res-grid-3">
+          <div class="res">
+            <span class="n">01 / Tools</span>
+            <h4>Design &amp; build tools</h4>
+            <p>Good software so the team can work faster and keep quality high.</p>
+            <ul>
+              <li>Design and prototyping seats</li>
+              <li>Premium themes and templates</li>
+              <li>Hosting and staging servers</li>
+              <li>Analytics and SEO tools</li>
+            </ul>
+          </div>
+          <div class="res">
+            <span class="n">02 / Speed</span>
+            <h4>Faster delivery</h4>
+            <p>Tools and shortcuts that cut the time between brief and launch.</p>
+            <ul>
+              <li>Starter website templates</li>
+              <li>Shared QA checklist</li>
+              <li>AI writing and coding tools</li>
+              <li>Faster hosting with CDN</li>
+            </ul>
+          </div>
+          <div class="res">
+            <span class="n">03 / Budget</span>
+            <h4>Budget for tools</h4>
+            <p>A yearly budget to pay for the tools above without delay.</p>
+            <ul>
+              <li>Software and licence budget</li>
+              <li>Hosting and domain budget</li>
+              <li>Paid plugins and add-ons</li>
+              <li>Short courses on new tools</li>
+            </ul>
+          </div>
+        </div>
+        <div class="res-ask">
+          <span class="l">These tools are what help us reach the 2027 goals faster.</span>
+          <span class="r">Department → Management</span>
+        </div>
+        <div class="foot"><span>iBrand Africa — Web Development</span><span class="pg">12 / 13</span></div>
+      </div>
+    </section>
+
+    <!-- 13 CLOSING -->
+    <section class="slide closing">
+      <div class="closing-grid">
+        <div class="cl-left">
+          <img class="logo" src="assets/brand/ibrand-logo-dark.svg" alt="iBrand Africa">
+          <div class="kicker cl-kicker"><span class="rule"></span>Web Development<span class="dim">/ 2026</span></div>
+          <h1>Thank<br><span class="gold">you.</span></h1>
+          <p class="cl-sub">Fourteen launches, eleven industries, one team — and a clear plan for next year.</p>
+          <div class="cl-stats">
+            <div><div class="cs-v">14</div><div class="cs-l">Launches</div></div>
+            <div><div class="cs-v">11</div><div class="cs-l">Industries</div></div>
+            <div><div class="cs-v">0</div><div class="cs-l">Handoff gaps</div></div>
+          </div>
+        </div>
+        <div class="cl-panel">
+          <img class="logo-light" src="assets/brand/ibrand-logo-light.svg" alt="iBrand Africa">
+          <div class="cl-panel-mid">
+            <div class="cp-k">Next</div>
+            <h2>Let's build<br>what's next.</h2>
+            <p class="cp-sub">One team for design, development and ongoing care.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="hud">
+  <button id="prev" aria-label="Previous slide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <button id="next" aria-label="Next slide"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+<div class="hint" id="hint">Use ← → to navigate · F for fullscreen</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var stage = document.getElementById('stage');
+  var bar = document.getElementById('bar');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var hint = document.getElementById('hint');
+  var hud = document.querySelector('.hud');
+  var hideTimer = null;
+  var index = 0;
+  var total = slides.length;
+  var gs = window.gsap;
+
+  slides.forEach(function(s, i){
+    var pg = s.querySelector('.foot .pg');
+    if (pg) pg.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(total).padStart(2, '0');
+  });
+
+  function animateIn(){
+    var slide = slides[index];
+    if (!gs || document.documentElement.classList.contains('is-print')) return;
+    var items = slide.classList.contains('closing')
+      ? slide.querySelectorAll('.cl-left > *, .cl-panel > *')
+      : slide.querySelectorAll('.inner > *');
+    gs.killTweensOf(items);
+    gs.fromTo(items, {y: 24, opacity: 0},
+      {y: 0, opacity: 1, duration: .72, stagger: .07, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform'});
+    if (slide.classList.contains('cover')) {
+      var sc = slide.querySelector('.cover-core');
+      if (sc) gs.fromTo(sc, {scale: .9, opacity: 0}, {scale: 1, opacity: 1, duration: 1.1, ease: 'power3.out', delay: .15});
+    }
+  }
+
+  function render(){
+    slides.forEach(function(s, i){
+      s.classList.toggle('active', i === index);
+    });
+    bar.style.width = ((index + 1) / total * 100) + '%';
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === total - 1;
+    animateIn();
+  }
+
+  function wakeHud(){
+    hud.classList.remove('ghost');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function(){ hud.classList.add('ghost'); }, 2600);
+  }
+
+  function go(n){
+    index = Math.max(0, Math.min(total - 1, n));
+    render();
+  }
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+  render();
+  wakeHud();
+  document.addEventListener('mousemove', wakeHud);
+
+  document.addEventListener('keydown', function(e){
+    wakeHud();
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(index + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(index - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  });
+
+  prevBtn.addEventListener('click', function(){ go(index - 1); });
+  nextBtn.addEventListener('click', function(){ go(index + 1); });
+
+  var touchX = null;
+  document.addEventListener('touchstart', function(e){ touchX = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+    touchX = null;
+  }, {passive:true});
+
+  setTimeout(function(){ hint.classList.add('hide'); }, 5000);
+
+  /* gentle pulse on the cover circle */
+  var core = document.querySelector('.cover-core');
+  if (gs && core) {
+    gs.to(core, {
+      boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 26px rgba(7,14,31,.7), inset 0 0 110px rgba(3,8,18,.85), 0 0 0 10px rgba(255,192,0,.04), 0 0 130px rgba(255,192,0,.14), 0 38px 90px rgba(0,0,0,.5)',
+      duration: 3.2, yoyo: true, repeat: -1, ease: 'sine.inOut'
+    });
+  }
+
+  /* hover lift on project cards */
+  if (gs) {
+    document.querySelectorAll('.project').forEach(function(card){
+      card.addEventListener('mouseenter', function(){ gs.to(card, {y: -5, duration: .3, ease: 'power2.out', overwrite: 'auto'}); });
+      card.addEventListener('mouseleave', function(){ gs.to(card, {y: 0, duration: .35, ease: 'power2.out', overwrite: 'auto'}); });
+    });
+  }
+
+  window.addEventListener('beforeprint', function(){
+    document.documentElement.classList.add('is-print');
+    if (gs) {
+      gs.killTweensOf(document.querySelectorAll('.cover-core, .slide *'));
+      gs.set(document.querySelectorAll('.cover-core, .slide *'), {clearProps: 'transform,opacity,boxShadow'});
+    }
+  });
+
+  window.__go = go;
+  window.__ready = function(){
+    return Promise.all(Array.prototype.map.call(document.images, function(img){
+      if (img.complete) return true;
+      return new Promise(function(res){ img.onload = img.onerror = res; });
+    }));
+  };
+})();
+</script>
+</body>
+</html>
